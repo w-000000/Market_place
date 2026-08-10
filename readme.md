@@ -1,3 +1,7 @@
+# Welfit
+
+기업 HR 담당자가 복지 프로그램을 탐색·도입·관리하고 맞춤 추천을 받는 B2B MSA 플랫폼입니다.
+
 # The following practice code is intended for educational purposes only. For contact :  audit@korea.ac.kr, Sungryel Lim Ph.D
 
 # This practice code is not a completed commercial version but has been developed for educational purposes; supplementation is required depending on the deployment objective for use as a commercial service.
