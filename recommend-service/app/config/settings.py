@@ -2,7 +2,7 @@
 # /recommend-service/app/config/setting.py (아무 설정도 없을 경우 이 셋팅으로 동작 - 기본값)
 # /recommend-service/.env (개발 환경 : 로컬 직접 실행용)
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # 서버 설정
@@ -21,17 +21,16 @@ class Settings(BaseSettings):
     enrollment_service_url: str = "http://localhost:8083"
     course_service_url: str = "http://localhost:8082"
 
+    # Gemini
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash"
+
     # Kafka
     kafka_bootstrap_servers: str = "localhost:9092"
     kafka_consumer_group_id: str = "recommend-service"
     kafka_topic_enrollment_completed: str = "enrollment.completed"
 
-    # AI / LLM 설정
-    openai_api_key: str = ""
-    llm_model: str = "gpt-4o-mini"
-
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 settings = Settings()

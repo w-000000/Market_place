@@ -13,7 +13,14 @@ INSERT INTO users (id, email, password, name, role, created_at, updated_at) VALU
 (7, 'hr@samsung.com', '$2a$10$dXJ3SW6G7P50lGmMkkmwe.20cQQubK3.HZWzG3YB1tlRy.fqvM/BG', '삼성전자 인사지원그룹', 'STUDENT', NOW(), NOW())
 ON DUPLICATE KEY UPDATE id=id;
 
--- 2. 복지 프로그램(Courses) 샘플 데이터 (8개 카테고리 x 2개 = 총 16개)
+-- 2. 기업 HR 프로필 샘플 데이터 (AI 맞춤 추천 연동)
+INSERT INTO company_profiles (id, user_id, industry, employee_count, average_age, location, budget_per_employee, interest_category, created_at, updated_at) VALUES
+(1, 5, 'IT / 플랫폼', 250, 31.50, '경기 성남시 판교', 300000.00, 'MENTAL', NOW(), NOW()),
+(2, 6, '핀테크 / 스타트업', 120, 29.00, '서울 강남구 테헤란로', 400000.00, 'EDUCATION', NOW(), NOW()),
+(3, 7, '전자 / 제조업', 1500, 42.00, '경기 수원시 영통구', 500000.00, 'HEALTH', NOW(), NOW())
+ON DUPLICATE KEY UPDATE id=id;
+
+-- 3. 복지 프로그램(Courses) 샘플 데이터 (8개 카테고리 x 2개 = 총 16개)
 INSERT INTO courses (id, title, description, category, price, instructor_id, enrollment_count, status, created_at, updated_at) VALUES
 -- HEALTH (건강검진 / 의료)
 (1, '[프리미엄] 전국 100대 종합병원 임직원 종합 건강검진 패키지', '전국 주요 대학병원 및 전문 검진센터 연계 80여 종 정밀 검사, VIP 전용 예약 및 가족 우대 할인 지원', 'HEALTH', 500000.00, 1, 42, 'ACTIVE', NOW(), NOW()),

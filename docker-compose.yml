@@ -241,6 +241,8 @@ services:
       context: ./recommend-service
       dockerfile: Dockerfile
     container_name: lecture-recommend
+    env_file:
+      - ./recommend-service/.env
     ports:
       - "8085:8085"
     environment:
@@ -251,6 +253,7 @@ services:
       - ENROLLMENT_SERVICE_URL=http://enrollment-service:8083
       - COURSE_SERVICE_URL=http://course-service:8082
       - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - GEMINI_MODEL=gemini-3.5-flash
     depends_on:
       eureka-server:
         condition: service_healthy

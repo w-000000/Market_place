@@ -1,6 +1,7 @@
 package com.lecture.user.controller;
 
 import com.lecture.user.dto.UserDto;
+import com.lecture.user.dto.CompanyProfileDto;
 import com.lecture.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +47,20 @@ public class UserController {
 
         UserDto.UserResponse response = userService.getUserById(userId);
         return ResponseEntity.ok(UserDto.ApiResponse.success(response));
+    }
+
+    @GetMapping("/me/company-profile")
+    public ResponseEntity<UserDto.ApiResponse<CompanyProfileDto.Response>> getCompanyProfile(
+            @RequestHeader("X-User-Id") Long userId) {
+        return ResponseEntity.ok(UserDto.ApiResponse.success(userService.getCompanyProfile(userId)));
+    }
+
+    @PutMapping("/me/company-profile")
+    public ResponseEntity<UserDto.ApiResponse<CompanyProfileDto.Response>> updateCompanyProfile(
+            @RequestHeader("X-User-Id") Long userId,
+            @Valid @RequestBody CompanyProfileDto.UpdateRequest request) {
+        return ResponseEntity.ok(
+                UserDto.ApiResponse.success(userService.updateCompanyProfile(userId, request)));
     }
 
     /**

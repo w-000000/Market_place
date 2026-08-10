@@ -12,5 +12,8 @@ export const enrollmentApi = {
   },
   getRecommendations(userId, params) {
     return api.get(`/api/recommend/${userId}`, { params })
+  },
+  chatRecommendations(userId, data) {
+    return api.post(`/api/recommend/chat/${userId}`, data, { timeout: 30000 })
   }
 }

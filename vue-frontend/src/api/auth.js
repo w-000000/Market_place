@@ -35,6 +35,14 @@ export const authApi = {
     return api.get('/api/users/me')
   },
 
+  getCompanyProfile() {
+    return api.get('/api/users/me/company-profile')
+  },
+
+  updateCompanyProfile(data) {
+    return api.put('/api/users/me/company-profile', data)
+  },
+
   // 회원가입
   register(data) {
     return api.post('/api/users/register', data)

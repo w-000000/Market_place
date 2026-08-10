@@ -61,3 +61,94 @@ npm run dev
 
 ## 브라우저에서 접속
 http://localhost:3000 
+
+---
+
+## AI 맞춤 복지 추천 채팅
+
+기업 HR 담당자가 채팅창에 회사 규모, 업종, 임직원 특성, 복지 고민과 예산 등을 자유롭게 입력하면 Gemini가 현재 판매 가능한 복지 프로그램을 비교하여 추천합니다.
+
+### 주요 시나리오
+
+1. 복지 공급업체가 건강검진, 심리 상담, 운동 지원, 교육, 식대, 리조트, 육아 지원 등의 상품을 등록합니다.
+2. 등록된 상품은 MariaDB의 `courses` 테이블에 저장됩니다.
+3. 기업 HR 담당자가 마이페이지의 **AI 맞춤 복지 추천** 채팅창에 회사 상황을 입력합니다.
+4. Recommend Service가 Course Service를 통해 DB에 등록된 상품과 해당 기업의 기존 도입 이력을 조회합니다.
+5. Gemini가 실제 등록 상품 중 최대 3개를 선정하고 추천 이유와 적합도 점수를 반환합니다.
+6. 이미 도입한 상품과 DB에 존재하지 않는 상품은 추천 결과에서 제외됩니다.
+
+```text
+HR 담당자 채팅 입력
+  → API Gateway
+  → Recommend Service
+  → Course/Enrollment Service 조회
+  → MariaDB의 실제 복지 상품 및 도입 이력
+  → Gemini 분석
+  → 추천 답변과 상품 카드 표시
+```
+
+### Gemini 환경 변수
+
+`recommend-service` 폴더에 예제 파일을 복사합니다.
+
+```bash
+cd recommend-service
+cp .env.example .env
+```
+
+생성한 `.env`에 Google AI Studio에서 발급한 키를 입력합니다.
+
+```env
+GEMINI_API_KEY=발급받은_API_키
+GEMINI_MODEL=gemini-3.5-flash
+```
+
+API 키가 포함된 `.env` 파일은 Git에 커밋하지 않습니다.
+
+### 채팅 추천 API
+
+```http
+POST /api/recommend/chat/{userId}
+Authorization: Bearer {accessToken}
+Content-Type: application/json
+```
+
+요청 예시:
+
+```json
+{
+  "message": "서울의 IT 회사이고 직원은 150명입니다. 최근 스트레스가 높아져 적합한 복지를 추천해 주세요.",
+  "history": []
+}
+```
+
+응답 예시:
+
+```json
+{
+  "reply": "임직원의 스트레스 관리를 위해 등록된 심리 상담 프로그램을 추천합니다.",
+  "recommendedCourses": [
+    {
+      "id": 1,
+      "title": "임직원 심리 상담",
+      "score": 0.95,
+      "reason": "IT 기업 임직원의 직무 스트레스 관리에 적합합니다."
+    }
+  ]
+}
+```
+
+실제 응답의 상품 객체에는 카테고리, 가격, 공급업체 ID, 도입 수 등의 필드도 포함됩니다.
+
+### 동작 확인
+
+먼저 공급업체 계정으로 복지 상품을 하나 이상 등록해야 합니다. DB에 활성화된 상품이 없으면 AI는 추천 가능한 상품이 없다고 안내합니다.
+
+```bash
+cd recommend-service
+.venv/bin/python -m scripts.test_gemini_recommendation
+```
+
+추천 서비스 Swagger 문서:
+
+http://localhost:8085/docs
