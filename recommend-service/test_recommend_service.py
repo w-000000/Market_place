@@ -36,16 +36,25 @@ class RecommendationFlowTest(unittest.IsolatedAsyncioTestCase):
                  CourseCategory.CULTURE, CourseCategory.FOOD], start=1
             )
         ]
+        recommendation_engine = AsyncMock()
+        recommendation_engine.recommend.return_value = [
+            {"programId": 2, "score": 96, "reason": "마음건강 수요에 적합합니다"},
+            {"programId": 3, "score": 85, "reason": "임직원 건강 증진에 적합합니다"},
+            {"programId": 4, "score": 72, "reason": "문화 복지 확장에 적합합니다"},
+        ]
+
         with patch.object(enrollment_client, "get_enrollment_history", AsyncMock(
             return_value=EnrollmentHistoryResponse(userId=1, activeCourseIds=[1])
         )), patch.object(course_client, "get_all_courses", AsyncMock(return_value=courses)):
-            result = await RecommendService().get_recommendations(
+            result = await RecommendService(recommendation_engine).get_recommendations(
                 1, interest_category=CourseCategory.MENTAL
             )
 
         self.assertEqual(3, len(result.recommendedCourses))
         self.assertNotIn(1, [course.id for course in result.recommendedCourses])
         self.assertTrue(all(0 <= course.score <= 0.99 for course in result.recommendedCourses))
+        self.assertEqual("마음건강 수요에 적합합니다", result.recommendedCourses[0].reason)
+        recommendation_engine.recommend.assert_awaited_once()
 
 
 if __name__ == "__main__":

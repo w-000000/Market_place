@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from enum import Enum
 from decimal import Decimal
@@ -43,6 +43,7 @@ class EnrollmentHistoryResponse(BaseModel):
 
 class RecommendedCourse(CourseResponse):
     score: float
+    reason: Optional[str] = None
 
 
 class RecommendResponse(BaseModel):
@@ -50,6 +51,21 @@ class RecommendResponse(BaseModel):
     recommendedCourses: List[RecommendedCourse]
     basedOnCategory: Optional[CourseCategory] = None
     message: str
+
+
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
+class RecommendChatRequest(BaseModel):
+    message: str
+    history: List[ChatMessage] = Field(default_factory=list)
+
+
+class RecommendChatResponse(BaseModel):
+    reply: str
+    recommendedCourses: List[RecommendedCourse]
 
 
 class ApiResponse(BaseModel):

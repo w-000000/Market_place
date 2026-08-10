@@ -28,3 +28,23 @@ def build_recommendation_prompt(
         "다음 입력을 분석하여 기업에 적합한 복지 프로그램을 추천하세요.\n"
         + json.dumps(payload, ensure_ascii=False, default=str)
     )
+
+
+def build_chat_recommendation_prompt(
+    message: str,
+    history: list[dict[str, Any]],
+    current_benefits: list[dict[str, Any]],
+    candidate_programs: list[dict[str, Any]],
+) -> str:
+    payload = {
+        "conversationHistory": history[-10:],
+        "latestCompanyMessage": message,
+        "currentBenefits": current_benefits,
+        "candidatePrograms": candidate_programs,
+    }
+    return (
+        "기업 HR 담당자와의 대화를 이어가세요. 담당자가 설명한 회사 규모, 업종, 구성원 특성, "
+        "고민과 예산을 파악하여 candidatePrograms에 실제로 존재하는 복지 상품만 추천하세요. "
+        "정보가 부족하면 자연스럽게 필요한 정보를 질문하고, 추천할 수 있으면 최대 3개를 골라 이유를 설명하세요.\n"
+        + json.dumps(payload, ensure_ascii=False, default=str)
+    )

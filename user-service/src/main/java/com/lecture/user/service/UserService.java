@@ -1,7 +1,10 @@
 package com.lecture.user.service;
 
 import com.lecture.user.dto.UserDto;
+import com.lecture.user.dto.CompanyProfileDto;
+import com.lecture.user.entity.CompanyProfile;
 import com.lecture.user.entity.User;
+import com.lecture.user.repository.CompanyProfileRepository;
 import com.lecture.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final CompanyProfileRepository companyProfileRepository;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -55,5 +59,37 @@ public class UserService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + email));
         return UserDto.UserResponse.from(user);
+    }
+
+    public CompanyProfileDto.Response getCompanyProfile(Long userId) {
+        validateHrUser(userId);
+        return companyProfileRepository.findByUserId(userId)
+                .map(CompanyProfileDto.Response::from)
+                .orElseGet(() -> CompanyProfileDto.Response.empty(userId));
+    }
+
+    @Transactional
+    public CompanyProfileDto.Response updateCompanyProfile(
+            Long userId,
+            CompanyProfileDto.UpdateRequest request) {
+        validateHrUser(userId);
+        CompanyProfile profile = companyProfileRepository.findByUserId(userId)
+                .orElseGet(() -> CompanyProfile.builder().userId(userId).build());
+        profile.update(
+                request.getIndustry(),
+                request.getEmployeeCount(),
+                request.getAverageAge(),
+                request.getLocation(),
+                request.getBudgetPerEmployee(),
+                request.getInterestCategory());
+        return CompanyProfileDto.Response.from(companyProfileRepository.save(profile));
+    }
+
+    private void validateHrUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다: " + userId));
+        if (user.getRole() != User.Role.STUDENT) {
+            throw new IllegalArgumentException("기업 HR 담당자만 회사 프로필을 관리할 수 있습니다");
+        }
     }
 }

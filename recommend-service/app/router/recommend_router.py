@@ -1,12 +1,26 @@
 import logging
 from fastapi import APIRouter, Depends, Query
 from app.config.security import verify_token
-from app.model.schemas import CourseCategory, RecommendResponse
+from app.model.schemas import CourseCategory, RecommendChatRequest, RecommendChatResponse, RecommendResponse
 from app.service.recommend_service import recommend_service
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/recommend", tags=["recommend"])
+
+
+@router.post("/chat/{user_id}", response_model=RecommendChatResponse)
+async def chat_recommendations(
+    user_id: int,
+    request: RecommendChatRequest,
+    token_payload: dict = Depends(verify_token),
+):
+    reply, courses = await recommend_service.chat(
+        user_id,
+        request.message,
+        [item.model_dump() for item in request.history],
+    )
+    return RecommendChatResponse(reply=reply, recommendedCourses=courses)
 
 
 @router.get("/{user_id}", response_model=RecommendResponse)
@@ -15,6 +29,8 @@ async def get_recommendations(
     industry: str | None = None,
     employee_count: int | None = Query(None, alias="employeeCount", ge=1),
     average_age: float | None = Query(None, alias="averageAge", ge=15, le=100),
+    location: str | None = None,
+    budget_per_employee: float | None = Query(None, alias="budgetPerEmployee", ge=0),
     interest_category: CourseCategory | None = Query(None, alias="interestCategory"),
     token_payload: dict = Depends(verify_token)
 ):
@@ -31,6 +47,8 @@ async def get_recommendations(
         industry=industry,
         employee_count=employee_count,
         average_age=average_age,
+        location=location,
+        budget_per_employee=budget_per_employee,
         interest_category=interest_category,
     )
 

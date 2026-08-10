@@ -13,6 +13,22 @@ CREATE TABLE IF NOT EXISTS users (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- HR 담당자가 입력한 기업 프로필 (AI 복지 추천 입력)
+CREATE TABLE IF NOT EXISTS company_profiles (
+    id                   BIGINT          NOT NULL AUTO_INCREMENT,
+    user_id              BIGINT          NOT NULL UNIQUE,
+    industry             VARCHAR(100),
+    employee_count       INT,
+    average_age          DECIMAL(5,2),
+    location             VARCHAR(100),
+    budget_per_employee  DECIMAL(12,2),
+    interest_category    VARCHAR(50),
+    created_at           DATETIME(6),
+    updated_at           DATETIME(6),
+    PRIMARY KEY (id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 공급사가 복지 프로그램 등록 (내부 호환성을 위해 courses/instructor_id 유지)
 CREATE TABLE IF NOT EXISTS courses (
     id               BIGINT          NOT NULL AUTO_INCREMENT,
