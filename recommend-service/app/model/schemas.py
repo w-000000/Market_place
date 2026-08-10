@@ -41,8 +41,17 @@ class EnrollmentHistoryResponse(BaseModel):
     activeCourseIds: List[int]
 
 
+class RecommendRequest(BaseModel):
+    industry: Optional[str] = None
+    employeeCount: Optional[int] = None
+    averageAge: Optional[float] = None
+    interestCategory: Optional[CourseCategory] = None
+    requirements: Optional[str] = None
+
+
 class RecommendedCourse(CourseResponse):
     score: float
+    matchReason: Optional[str] = None
 
 
 class RecommendResponse(BaseModel):
@@ -50,6 +59,7 @@ class RecommendResponse(BaseModel):
     recommendedCourses: List[RecommendedCourse]
     basedOnCategory: Optional[CourseCategory] = None
     message: str
+    llmSummary: Optional[str] = None
 
 
 class ApiResponse(BaseModel):

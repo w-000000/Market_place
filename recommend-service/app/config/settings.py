@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     kafka_consumer_group_id: str = "recommend-service"
     kafka_topic_enrollment_completed: str = "enrollment.completed"
 
+    # AI / LLM 설정
+    openai_api_key: str = ""
+    llm_model: str = "gpt-4o-mini"
+
     class Config:
         env_file = ".env"
 
