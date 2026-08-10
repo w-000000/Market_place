@@ -6,6 +6,14 @@ from datetime import datetime
 
 
 class CourseCategory(str, Enum):
+    HEALTH = "HEALTH"
+    FITNESS = "FITNESS"
+    MENTAL = "MENTAL"
+    EDUCATION = "EDUCATION"
+    FAMILY = "FAMILY"
+    CULTURE = "CULTURE"
+    TRAVEL = "TRAVEL"
+    FOOD = "FOOD"
     BACKEND = "BACKEND"
     FRONTEND = "FRONTEND"
     DEVOPS = "DEVOPS"
@@ -33,9 +41,13 @@ class EnrollmentHistoryResponse(BaseModel):
     activeCourseIds: List[int]
 
 
+class RecommendedCourse(CourseResponse):
+    score: float
+
+
 class RecommendResponse(BaseModel):
     userId: int
-    recommendedCourses: List[CourseResponse]
+    recommendedCourses: List[RecommendedCourse]
     basedOnCategory: Optional[CourseCategory] = None
     message: str
 
