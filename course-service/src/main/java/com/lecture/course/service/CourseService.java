@@ -96,6 +96,6 @@ public class CourseService {
 
     private Course findCourseById(Long id) {
         return courseRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("강의를 찾을 수 없습니다: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("복지 프로그램을 찾을 수 없습니다: " + id));
     }
 }

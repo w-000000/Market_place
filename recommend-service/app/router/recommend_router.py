@@ -1,7 +1,7 @@
 import logging
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from app.config.security import verify_token
-from app.model.schemas import RecommendResponse
+from app.model.schemas import CourseCategory, RecommendResponse
 from app.service.recommend_service import recommend_service
 
 logger = logging.getLogger(__name__)
@@ -12,6 +12,10 @@ router = APIRouter(prefix="/api/recommend", tags=["recommend"])
 @router.get("/{user_id}", response_model=RecommendResponse)
 async def get_recommendations(
     user_id: int,
+    industry: str | None = None,
+    employee_count: int | None = Query(None, alias="employeeCount", ge=1),
+    average_age: float | None = Query(None, alias="averageAge", ge=15, le=100),
+    interest_category: CourseCategory | None = Query(None, alias="interestCategory"),
     token_payload: dict = Depends(verify_token)
 ):
     """
@@ -22,7 +26,13 @@ async def get_recommendations(
     - 수강 이력 없음: 전체 인기 강의 추천
     """
     logger.info(f"[Router] 추천 요청 - userId: {user_id}")
-    return await recommend_service.get_recommendations(user_id)
+    return await recommend_service.get_recommendations(
+        user_id,
+        industry=industry,
+        employee_count=employee_count,
+        average_age=average_age,
+        interest_category=interest_category,
+    )
 
 
 @router.get("/health", include_in_schema=False)

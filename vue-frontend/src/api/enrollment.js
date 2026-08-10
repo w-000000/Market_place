@@ -10,7 +10,7 @@ export const enrollmentApi = {
   cancel(enrollmentId) {
     return api.delete(`/api/enrollments/${enrollmentId}`)
   },
-  getRecommendations(userId) {
-    return api.get(`/api/recommend/${userId}`)
+  getRecommendations(userId, params) {
+    return api.get(`/api/recommend/${userId}`, { params })
   }
 }

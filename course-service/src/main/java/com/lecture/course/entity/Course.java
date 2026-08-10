@@ -57,6 +57,7 @@ public class Course {
     private LocalDateTime updatedAt;
 
     public enum Category {
+        HEALTH, FITNESS, MENTAL, EDUCATION, FAMILY, CULTURE, TRAVEL, FOOD,
         BACKEND, FRONTEND, DEVOPS, DATA_SCIENCE, MOBILE, SECURITY, DATABASE, OTHER
     }
 

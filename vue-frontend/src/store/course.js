@@ -9,33 +9,23 @@ export const useCourseStore = defineStore('course', () => {
   const error = ref(null)
   const selectedCategory = ref('전체')
 
-  const categories = ['전체', '백엔드', '프론트엔드', 'DevOps', '데이터', 'AI']
+  const categories = ['전체', '건강', '운동', '마음건강', '교육', '가족', '문화', '여행', '식음료']
 
   // 백엔드 카테고리 → 프론트 표시용 카테고리
   const categoryLabelMap = {
+    HEALTH: '건강',
+    FITNESS: '운동',
+    MENTAL: '마음건강',
+    EDUCATION: '교육',
+    FAMILY: '가족',
+    CULTURE: '문화',
+    TRAVEL: '여행',
+    FOOD: '식음료',
     BACKEND: '백엔드',
     FRONTEND: '프론트엔드',
     DEVOPS: 'DevOps',
     DATA: '데이터',
     AI: 'AI'
-  }
-
-  // 썸네일 이미지 매핑
-  const thumbnailMap = {
-    SPRING: new URL('../assets/images/courses/spring_boot.png', import.meta.url).href,
-    VUE: new URL('../assets/images/courses/vue_js.png', import.meta.url).href,
-    DOCKER: new URL('../assets/images/courses/docker.png', import.meta.url).href,
-    KUBERNETES: new URL('../assets/images/courses/kubernetes.png', import.meta.url).href,
-    PYTHON: new URL('../assets/images/courses/python.png', import.meta.url).href,
-    AI: new URL('../assets/images/courses/generative_ai.png', import.meta.url).href,
-  }
-
-  const categoryThumbnailMap = {
-    '백엔드': thumbnailMap.SPRING,
-    '프론트엔드': thumbnailMap.VUE,
-    'DevOps': thumbnailMap.KUBERNETES,
-    '데이터': thumbnailMap.PYTHON,
-    'AI': thumbnailMap.AI
   }
 
   function normalizeCategory(category) {
@@ -52,23 +42,12 @@ export const useCourseStore = defineStore('course', () => {
     }
   }
 
-  function getThumbnail(course) {
-    const thumbKey = course?.thumbnail?.toUpperCase?.() || ''
-    if (thumbKey && thumbnailMap[thumbKey]) {
-      return thumbnailMap[thumbKey]
-    }
-
-    return categoryThumbnailMap[course?.category] || null
-  }
-
   async function fetchCourses() {
     loading.value = true
     error.value = null
 
     try {
       const res = await courseApi.getAll()
-      console.log('[CourseStore] fetchCourses response =', res.data)
-
       const rawCourses = Array.isArray(res.data?.data)
         ? res.data.data
         : Array.isArray(res.data)
@@ -77,10 +56,9 @@ export const useCourseStore = defineStore('course', () => {
 
       courses.value = rawCourses.map(normalizeCourse)
 
-      console.log('[CourseStore] normalized courses =', courses.value)
     } catch (e) {
       console.error('[CourseStore] fetchCourses failed:', e)
-      error.value = e.message || '강의 목록을 불러오지 못했습니다.'
+      error.value = e.message || '복지 프로그램 목록을 불러오지 못했습니다.'
       courses.value = []
     } finally {
       loading.value = false
@@ -93,8 +71,6 @@ export const useCourseStore = defineStore('course', () => {
 
     try {
       const res = await courseApi.getById(id)
-      console.log('[CourseStore] fetchCourse response =', res.data)
-
       const rawCourse =
         res.data?.data && typeof res.data.data === 'object'
           ? res.data.data
@@ -102,10 +78,9 @@ export const useCourseStore = defineStore('course', () => {
 
       selectedCourse.value = normalizeCourse(rawCourse)
 
-      console.log('[CourseStore] normalized selectedCourse =', selectedCourse.value)
     } catch (e) {
       console.error('[CourseStore] fetchCourse failed:', e)
-      error.value = e.message || '강의 정보를 불러오지 못했습니다.'
+      error.value = e.message || '복지 프로그램 정보를 불러오지 못했습니다.'
       selectedCourse.value = null
     } finally {
       loading.value = false
@@ -123,11 +98,9 @@ export const useCourseStore = defineStore('course', () => {
     error,
     categories,
     selectedCategory,
-    thumbnailMap,
     categoryLabelMap,
     normalizeCategory,
     normalizeCourse,
-    getThumbnail,
     fetchCourses,
     fetchCourse,
     setCategory

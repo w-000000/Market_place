@@ -13,7 +13,7 @@
             class="sidebar-item"
             :class="{ active: $route.path === '/courses' }"
           >
-            <span class="si-icon">📚</span> 강의 목록
+            <span class="si-icon">▦</span> 복지 프로그램
           </router-link>
 
           <router-link
@@ -21,7 +21,7 @@
             class="sidebar-item"
             :class="{ active: $route.path === '/courses/new' }"
           >
-            <span class="si-icon">✍️</span> 강의 등록
+            <span class="si-icon">＋</span> 프로그램 등록
           </router-link>
 
           <router-link to="/mypage" class="sidebar-item">
@@ -44,33 +44,33 @@
       <main class="main-content">
         <div class="content-header">
           <div>
-            <h1 class="page-title">강의 등록</h1>
-            <p class="page-subtitle">강사 계정으로 새로운 강의를 등록합니다.</p>
+            <h1 class="page-title">복지 프로그램 등록</h1>
+            <p class="page-subtitle">복지 서비스 공급사 정보로 새로운 프로그램을 등록합니다.</p>
           </div>
         </div>
 
         <div class="form-card">
           <form class="course-form" @submit.prevent="handleSubmit">
             <div class="form-group">
-              <label class="form-label" for="title">강의명</label>
+              <label class="form-label" for="title">프로그램명</label>
               <input
                 id="title"
                 v-model.trim="form.title"
                 type="text"
                 class="form-input"
-                placeholder="예: Cloud Native App기반 Web Service 개발"
+                placeholder="예: 임직원 종합 건강검진"
                 maxlength="100"
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="description">강의 설명</label>
+              <label class="form-label" for="description">프로그램 설명</label>
               <textarea
                 id="description"
                 v-model.trim="form.description"
                 class="form-textarea"
                 rows="6"
-                placeholder="강의 소개, 학습 목표, 대상 등을 입력해 주세요."
+                placeholder="제공 혜택, 이용 대상, 운영 방식 등을 입력해 주세요."
               ></textarea>
             </div>
 
@@ -90,7 +90,7 @@
               </div>
 
               <div class="form-group">
-                <label class="form-label" for="price">가격</label>
+                <label class="form-label" for="price">기업 계약 가격</label>
                 <input
                   id="price"
                   v-model.number="form.price"
@@ -122,7 +122,7 @@
 
               <button type="submit" class="btn btn-primary" :disabled="submitting">
                 <span v-if="submitting">등록 중...</span>
-                <span v-else>강의 등록</span>
+                <span v-else>프로그램 등록</span>
               </button>
             </div>
           </form>
@@ -155,10 +155,14 @@ const submitError = ref('')
 const submitSuccess = ref('')
 
 const categoryOptions = [
-  { label: '백엔드', value: 'BACKEND' },
-  { label: '프론트엔드', value: 'FRONTEND' },
-  { label: 'DevOps', value: 'DEVOPS' },
-  { label: 'AI / 데이터', value: 'DATA_SCIENCE' }
+  { label: '건강', value: 'HEALTH' },
+  { label: '운동', value: 'FITNESS' },
+  { label: '마음건강', value: 'MENTAL' },
+  { label: '교육', value: 'EDUCATION' },
+  { label: '가족', value: 'FAMILY' },
+  { label: '문화', value: 'CULTURE' },
+  { label: '여행', value: 'TRAVEL' },
+  { label: '식음료', value: 'FOOD' }
 ]
 
 function handleLogout() {
@@ -170,17 +174,17 @@ function validateForm() {
   validationError.value = ''
 
   if (!auth.user || auth.user.role !== 'INSTRUCTOR') {
-    validationError.value = '강사 계정만 강의를 등록할 수 있습니다.'
+    validationError.value = '복지 서비스 공급사만 프로그램을 등록할 수 있습니다.'
     return false
   }
 
   if (!form.title) {
-    validationError.value = '강의명을 입력해 주세요.'
+    validationError.value = '프로그램명을 입력해 주세요.'
     return false
   }
 
   if (!form.description) {
-    validationError.value = '강의 설명을 입력해 주세요.'
+    validationError.value = '프로그램 설명을 입력해 주세요.'
     return false
   }
 
@@ -220,9 +224,7 @@ async function handleSubmit() {
     }
 
     const res = await courseApi.create(payload)
-    console.log('[CourseCreate] create response =', res.data)
-
-    submitSuccess.value = '강의가 성공적으로 등록되었습니다.'
+    submitSuccess.value = '복지 프로그램이 성공적으로 등록되었습니다.'
 
     const createdCourseId =
       res.data?.data?.id ??
@@ -241,7 +243,7 @@ async function handleSubmit() {
     console.error('[CourseCreate] create failed:', error)
     submitError.value =
       error.response?.data?.message ||
-      '강의 등록에 실패했습니다.'
+      '복지 프로그램 등록에 실패했습니다.'
   } finally {
     submitting.value = false
   }

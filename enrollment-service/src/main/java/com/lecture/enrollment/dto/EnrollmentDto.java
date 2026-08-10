@@ -15,7 +15,7 @@ public class EnrollmentDto {
     @AllArgsConstructor
     @Builder
     public static class EnrollRequest {
-        @NotNull(message = "강의 ID는 필수입니다")
+        @NotNull(message = "복지 프로그램 ID는 필수입니다")
         private Long courseId;
     }
 

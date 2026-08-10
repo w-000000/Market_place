@@ -48,8 +48,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Recommend Service",
-    description="온라인 강의 플랫폼 - 규칙 기반 강의 추천 서비스",
+    title="Welfit Recommend Service",
+    description="기업 특성과 도입 이력을 활용한 복지 프로그램 추천 서비스",
     version="0.0.1",
     lifespan=lifespan
 )
