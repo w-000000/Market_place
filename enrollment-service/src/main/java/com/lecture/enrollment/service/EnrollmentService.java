@@ -36,16 +36,17 @@ public class EnrollmentService {
      */
     public EnrollmentDto.EnrollmentResponse enroll(Long userId, Long courseId) {
         if (!courseServiceClient.existsCourse(courseId)) {
-            throw new IllegalArgumentException("존재하지 않는 강의입니다: " + courseId);
+            throw new IllegalArgumentException("존재하지 않는 복지 프로그램입니다: " + courseId);
         }
 
         if (enrollmentRepository.existsByUserIdAndCourseId(userId, courseId)) {
-            throw new IllegalArgumentException("이미 수강신청한 강의입니다");
+            throw new IllegalArgumentException("이미 도입 신청한 복지 프로그램입니다");
         }
 
         Enrollment enrollment = enrollmentWriteService.createPendingEnrollment(userId, courseId);
 
-        paymentServiceClient.requestPayment(userId, courseId, BigDecimal.valueOf(99000));
+        Map<String, Object> courseInfo = courseServiceClient.getCourse(courseId);
+        paymentServiceClient.requestPayment(userId, courseId, toBigDecimal(courseInfo.get("price")));
 
         log.info("[EnrollmentService] 수강신청 완료 (결제 대기) - enrollmentId: {}", enrollment.getId());
         return EnrollmentDto.EnrollmentResponse.from(enrollment);
@@ -97,7 +98,10 @@ public class EnrollmentService {
                                     firstNonNull(
                                             (String) courseInfo.get("instructorName"),
                                             (String) courseInfo.get("teacherName"),
-                                            (String) courseInfo.get("instructor_name")
+                                            (String) courseInfo.get("instructor_name"),
+                                            courseInfo.get("instructorId") == null
+                                                    ? null
+                                                    : "공급사 #" + courseInfo.get("instructorId")
                                     )
                             )
                             .enrollmentCount(toInteger(
@@ -133,6 +137,14 @@ public class EnrollmentService {
         if (category == null) return null;
 
         return switch (category) {
+            case "HEALTH" -> "건강";
+            case "FITNESS" -> "운동";
+            case "MENTAL" -> "마음건강";
+            case "EDUCATION" -> "교육";
+            case "FAMILY" -> "가족";
+            case "CULTURE" -> "문화";
+            case "TRAVEL" -> "여행";
+            case "FOOD" -> "식음료";
             case "BACKEND" -> "백엔드";
             case "FRONTEND" -> "프론트엔드";
             case "DEVOPS" -> "DevOps";
@@ -152,6 +164,11 @@ public class EnrollmentService {
         if (value == null) return null;
         if (value instanceof Number number) return number.intValue();
         return Integer.parseInt(value.toString());
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value == null) return BigDecimal.ZERO;
+        return new BigDecimal(value.toString());
     }
 
     private String firstNonNull(String... values) {

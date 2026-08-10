@@ -19,7 +19,7 @@ public class CourseDto {
     @Builder
     public static class CreateRequest {
 
-        @NotBlank(message = "강의 제목은 필수입니다")
+        @NotBlank(message = "복지 프로그램명은 필수입니다")
         private String title;
 
         private String description;

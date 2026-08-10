@@ -53,8 +53,8 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior() {
-    return { top: 0 }
+  scrollBehavior(to) {
+    return to.hash ? { el: to.hash, top: 90, behavior: 'smooth' } : { top: 0 }
   }
 })
 

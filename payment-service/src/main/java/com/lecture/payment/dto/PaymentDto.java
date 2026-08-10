@@ -17,7 +17,7 @@ public class PaymentDto {
     @AllArgsConstructor
     @Builder
     public static class PaymentRequest {
-        @NotNull(message = "강의 ID는 필수입니다")
+        @NotNull(message = "복지 프로그램 ID는 필수입니다")
         private Long courseId;
 
         @NotNull(message = "금액은 필수입니다")
