@@ -52,10 +52,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   // OAuth2 Authorization Code Flow
   function redirectToLogin() {
+    const clientId = import.meta.env.VITE_CLIENT_ID || 'web-client'
+    const redirectUri = import.meta.env.VITE_REDIRECT_URI || 'http://localhost:3000/callback'
+
     const params = new URLSearchParams({
       response_type: 'code',
-      client_id: import.meta.env.VITE_CLIENT_ID,
-      redirect_uri: import.meta.env.VITE_REDIRECT_URI,
+      client_id: clientId,
+      redirect_uri: redirectUri,
       scope: 'openid profile read write'
     })
 

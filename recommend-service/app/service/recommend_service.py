@@ -65,44 +65,21 @@ class RecommendService:
             return "현재 등록된 복지 상품이 없어 추천할 수 없습니다. 공급업체 상품이 등록되면 다시 알려드릴게요.", []
 
         prompt = build_chat_recommendation_prompt(message, history, current_benefits, candidate_programs)
+        result = await GeminiClient().generate_chat_recommendations(prompt)
         course_map = {course.id: course for course in candidates}
         recommendations = []
-        
-        try:
-            result = await GeminiClient().generate_chat_recommendations(prompt)
-            seen = set()
-            for item in result.recommendations:
-                course = course_map.get(item.programId)
-                if not course or course.id in seen:
-                    continue
-                seen.add(course.id)
-                recommendations.append(RecommendedCourse(
-                    **course.model_dump(),
-                    score=round(item.score / 100, 2),
-                    reason=item.reason,
-                ))
-            return result.reply, recommendations[:3]
-        except Exception as e:
-            logger.warning(f"[Chat] Gemini API 호출 실패로 규칙 기반 챗봇 응답으로 대체: {e}")
-            fallback_items = self._recommendation_engine._fallback(
-                {"preferredCategories": [], "currentBenefits": [c.category.value for c in active_courses]},
-                candidate_programs
-            )
-            for item in fallback_items:
-                course = course_map.get(int(item["programId"]))
-                if course:
-                    recommendations.append(RecommendedCourse(
-                        **course.model_dump(),
-                        score=round(float(item["score"]) / 100, 2),
-                        reason=item.get("reason"),
-                    ))
-            top_names = ", ".join([f"'{c.title}'" for c in recommendations[:2]])
-            reply = (
-                f"담당자님께서 문의하신 내용('{message}')을 바탕으로 현재 조직에 가장 적합한 복지 프로그램을 분석했습니다. "
-                f"현재 등록된 복지 중 {top_names} 프로그램이 도입 효과가 높을 것으로 추천드립니다. "
-                f"구체적인 임직원 규모나 예산 범위를 말씀해 주시면 더 정밀하게 안내해 드리겠습니다!"
-            )
-            return reply, recommendations[:3]
+        seen = set()
+        for item in result.recommendations:
+            course = course_map.get(item.programId)
+            if not course or course.id in seen:
+                continue
+            seen.add(course.id)
+            recommendations.append(RecommendedCourse(
+                **course.model_dump(),
+                score=round(item.score / 100, 2),
+                reason=item.reason,
+            ))
+        return result.reply, recommendations[:3]
 
     @staticmethod
     def _program_payload(course: CourseResponse) -> dict:
